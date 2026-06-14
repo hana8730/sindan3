@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>あなたの"暮らし力タイプ"診断</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary: #00897b;
+            --primary-hover: #00695c;
+            --bg-light: #e8f5e9;
+            --text-dark: #333333;
+            --text-muted: #666666;
+            --bg-white: #FFFFFF;
+            --shadow-md: 0 10px 30px rgba(0, 137, 123, 0.07);
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; }
+        body { background: #fcfcfc; min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; color: var(--text-dark); }
+        .app-container { background: var(--bg-white); width: 100%; max-width: 480px; min-height: 100vh; padding: 30px 20px; display: flex; flex-direction: column; box-shadow: var(--shadow-md); }
+        .view-section { display: none; opacity: 0; transform: scale(0.98); transition: var(--transition); width: 100%; }
+        .view-section.active { display: flex; flex-direction: column; opacity: 1; transform: scale(1); }
+        .text-center { text-align: center; }
+        .badge { display: inline-block; background: var(--bg-light); color: var(--primary); padding: 6px 14px; border-radius: 50px; font-size: 0.8rem; font-weight: bold; margin: 0 auto 20px; align-self: center; }
+        h1 { font-size: 1.45rem; line-height: 1.4; margin-bottom: 20px; font-weight: 700; }
+        h1 span { font-size: 0.95rem; display: block; color: var(--primary); margin-bottom: 6px; }
+        .form-group { text-align: left; margin-bottom: 20px; width: 100%; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: bold; color: var(--text-muted); margin-bottom: 8px; padding-left: 4px; }
+        .input-field { width: 100%; padding: 16px; border: 2px solid #eee; border-radius: 14px; font-size: 1rem; color: var(--text-dark); background: #fafafa; transition: var(--transition); user-select: text; }
+        .input-field:focus { outline: none; border-color: var(--primary); background: #fff; }
+        .error-message { color: #ff3366; font-size: 0.8rem; margin-top: 6px; display: none; text-align: left; padding-left: 4px; }
+        .btn { display: block; width: 100%; padding: 16px; background: var(--primary); color: #fff; border: none; border-radius: 16px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: var(--transition); text-align: center; text-decoration: none; margin-top: 10px; }
+        .btn:active { transform: scale(0.97); background: var(--primary-hover); }
+        .progress-container { width: 100%; height: 5px; background: #f0f0f0; border-radius: 10px; margin-bottom: 25px; overflow: hidden; }
+        .progress-bar { height: 100%; width: 0%; background: var(--primary); transition: width 0.2s ease; }
+        .question-number { font-size: 0.85rem; color: var(--primary); font-weight: bold; margin-bottom: 12px; }
+        .question-text { font-size: 1.15rem; font-weight: bold; line-height: 1.5; margin-bottom: 30px; }
+        .options-list { display: flex; flex-direction: column; gap: 12px; }
+        .option-btn { background: var(--bg-white); border: 2px solid #f0f0f0; border-radius: 14px; padding: 16px; text-align: left; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: var(--transition); line-height: 1.4; }
+        .option-btn:active { border-color: var(--primary); background: var(--bg-light); }
+        .result-type-label { font-size: 1.5rem; font-weight: bold; color: var(--primary); margin: 10px 0 6px; }
+        .result-type-sub { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px; }
+        .bars-container { width: 100%; margin-bottom: 20px; display: flex; flex-direction: column; gap: 12px; }
+        .bar-row { display: flex; align-items: center; gap: 10px; }
+        .bar-name { width: 110px; font-size: 0.82rem; font-weight: bold; color: var(--text-dark); text-align: right; flex-shrink: 0; }
+        .bar-track { flex: 1; background: #f0f0f0; border-radius: 10px; height: 16px; overflow: hidden; }
+        .bar-fill { height: 100%; background: var(--primary); border-radius: 10px; transition: width 0.8s ease; width: 0%; }
+        .bar-fill.secondary { background: #a5d6a7; }
+        .bar-pct { width: 36px; font-size: 0.8rem; font-weight: bold; color: var(--primary); flex-shrink: 0; }
+        .result-description { font-size: 0.9rem; color: var(--text-dark); line-height: 1.6; background: #fff; padding: 20px; border-radius: 14px; margin-bottom: 20px; text-align: left; border: 1px solid #f0f0f0; }
+        .advice-title { font-weight: bold; color: var(--primary); margin-bottom: 6px; font-size: 0.95rem; }
+        .cta-container { background: var(--bg-light); border-radius: 16px; padding: 22px 16px; margin-bottom: 20px; border: 1px solid #c8e6c9; }
+        .cta-title { font-size: 1rem; font-weight: bold; color: var(--primary); margin-bottom: 8px; }
+        .cta-desc { font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px; }
+    </style>
+</head>
+<body>
+<div class="app-container">
+
+    <!-- スタート画面 -->
+    <section id="start-view" class="view-section active text-center">
+        <span class="badge">mariage.Isis 婚活サポート</span>
+        <h1><span>結婚後のすれ違いを防ぐ</span>あなたの<br>"暮らし力タイプ"診断</h1>
+        <p style="font-size:0.88rem; color:var(--text-muted); line-height:1.6; margin-bottom:24px; text-align:left;">
+            「料理が得意です」より<br>
+            「一緒に作れます」の方が、相手の心に刺さる。<br><br>
+            結婚後の"暮らし方"タイプを知ると<br>
+            どんな相手と相性が良いかが見えてきます。<br><br>
+            7問で、あなたの暮らし力タイプが分かります。
+        </p>
+        <div class="form-group">
+            <label for="user-name">お名前（ニックネーム可）</label>
+            <input type="text" id="user-name" class="input-field" placeholder="例：まゆ、たかし" maxlength="15">
+            <div class="error-message" id="name-error">お名前を入力してください</div>
+        </div>
+        <div class="form-group" style="margin-bottom:30px;">
+            <label for="user-age">ご年齢</label>
+            <input type="number" id="user-age" class="input-field" placeholder="例：30" min="18" max="99" pattern="\d*">
+            <div class="error-message" id="age-error">正しい年齢を入力してください（18〜99歳）</div>
+        </div>
+        <button class="btn" id="start-btn">診断を始める（7問）</button>
+    </section>
+
+    <!-- 診断中画面 -->
+    <section id="question-view" class="view-section">
+        <div class="progress-container"><div class="progress-bar" id="progress-bar"></div></div>
+        <div class="question-number" id="question-number">質問 1 / 7</div>
+        <div class="question-text" id="question-text"></div>
+        <div class="options-list" id="options-container"></div>
+    </section>
+
+    <!-- 結果画面 -->
+    <section id="result-view" class="view-section text-center">
+        <span class="badge">IBJ正規代理店 mariage.Isis の診断結果</span>
+        <div id="user-profile-badge" style="font-size:0.9rem;font-weight:bold;color:var(--text-muted);margin-bottom:5px;"></div>
+        <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:4px;">あなたの暮らし力タイプは</p>
+        <div class="result-type-label" id="result-type-label"></div>
+        <div class="result-type-sub" id="result-type-sub"></div>
+
+        <div class="bars-container" id="bars-container"></div>
+
+        <div class="result-description">
+            <div class="advice-title">🏡 あなたの暮らし方パターン</div>
+            <p id="result-text" style="margin-bottom:15px;font-size:0.85rem;color:var(--text-muted);"></p>
+            <div class="advice-title">💑 相性の良いパートナーの傾向</div>
+            <p id="result-partner" style="margin-bottom:15px;font-size:0.85rem;color:var(--text-muted);"></p>
+            <div class="advice-title">🎯 結婚後のすれ違いを防ぐために</div>
+            <p id="result-advice" style="font-size:0.85rem;color:var(--text-muted);"></p>
+        </div>
+
+        <div class="cta-container">
+            <h3 class="cta-title">料理教室で"暮らし力"を体験しませんか？</h3>
+            <p class="cta-desc">
+                花嫁さん・主夫さん向けの料理教室を開催中🍽️<br>
+                30分で5品、一緒に作れる暮らし方を体験できます。<br><br>
+                LINEにてお友達追加後<br>
+                「<strong>暮らし</strong>」と漢字3文字を送信してください💌<br>
+                次回の料理教室日程＋婚活動画をプレゼント🎁
+            </p>
+            <a href="https://lin.ee/qYCi0W9" target="_blank" class="btn">LINEに登録する</a>
+        </div>
+        <button class="btn" id="restart-btn" style="background:#f0f0f0;color:var(--text-muted);margin-top:10px;">もう一度診断する</button>
+    </section>
+
+</div>
+<script>
+const TYPES = {
+    hashira: { label: '家庭の柱型', sub: '手作りと温もりで、家族を支えるタイプ' },
+    manabi:  { label: '学び成長型', sub: '料理も暮らしも、一緒に上手くなっていくタイプ' },
+    kourtsu: { label: '効率重視型', sub: '時短・仕組み化で、暮らしをスマートに回すタイプ' },
+    gaishoku:{ label: '外食ライフ型', sub: 'おいしいお店を開拓して、食を一緒に楽しむタイプ' },
+};
+
+const RESULTS = {
+    hashira: {
+        text: '手作りの料理や温かい食卓を通じて、家族に愛情を届けることに喜びを感じるタイプ。毎日の食事を大切にし、結婚後の暮らしに「家の温もり」をつくっていきます。',
+        partner: '同じく家庭を大切にする「家庭の柱型」や、積極的に学ぼうとする「学び成長型」と相性が良く、一緒に家庭の文化を育てられます。',
+        advice: '「効率重視型」や「外食ライフ型」の方と組む場合、「手作りに時間をかけすぎない日」を作ることで、お互いの生活スタイルを無理なく合わせられます。',
+    },
+    manabi: {
+        text: '料理や家事を「できるようになっていくプロセス」を楽しめるタイプ。苦手でも前向きに挑戦する姿勢があるため、一緒に暮らしながら成長できます。',
+        partner: '教えることが好きな「家庭の柱型」との相性が抜群。また、同じ「学び成長型」同士で切磋琢磨する関係も楽しめます。',
+        advice: '「効率重視型」の方とは、役割分担を決めることでお互いの強みを活かせます。「何でもやってみたい」気持ちを大切に、得意分野を分けて担当するのがコツです。',
+    },
+    kourtsu: {
+        text: '家事や料理を仕組み化・時短化して、生活をスマートに回すことが得意なタイプ。「できる限り効率よく」という考え方は、忙しい共働き家庭に特に強みを発揮します。',
+        partner: '同じ「効率重視型」や、料理・外食をうまく使い分ける「外食ライフ型」と価値観が合いやすく、無駄のない暮らし方を共有できます。',
+        advice: '「家庭の柱型」の方は手作りに愛情を感じているので、「時々は一緒に料理する時間」を作ることで、相手の大切にしていることを尊重できます。',
+    },
+    gaishoku: {
+        text: 'おいしいお店を二人で開拓し、「食」を通じて外の世界を一緒に楽しむタイプ。食卓=自宅ではなく、街での食体験がコミュニケーションの場になります。',
+        partner: '同じ「外食ライフ型」や、外出・アクティブな時間を楽しめる方と自然と合います。「効率重視型」とも、「外食でOK」の価値観が一致しやすいです。',
+        advice: '「家庭の柱型」のパートナーは手作りを大切にしているため、たまに「一緒に料理してみよう」と提案すると、相手の愛情の届け方を受け取るきっかけになります。',
+    },
+};
+
+const questions = [
+    {
+        text: '料理について、正直なところ',
+        options: [
+            { text: '好きで、料理する時間が楽しい', scores: { hashira:3, manabi:0, kourtsu:0, gaishoku:0 } },
+            { text: '苦手だけど、できるようになりたい', scores: { hashira:0, manabi:3, kourtsu:0, gaishoku:0 } },
+            { text: '時短・宅配でうまくまわしたい', scores: { hashira:0, manabi:0, kourtsu:3, gaishoku:0 } },
+        ]
+    },
+    {
+        text: '平日夜の理想の過ごし方',
+        options: [
+            { text: '二人でキッチンに立って料理したい', scores: { hashira:3, manabi:0, kourtsu:0, gaishoku:0 } },
+            { text: '早く帰って、翌日分まで作り置きしたい', scores: { hashira:0, manabi:0, kourtsu:3, gaishoku:0 } },
+            { text: '「今日は外に出よう」と気軽に提案できる', scores: { hashira:0, manabi:0, kourtsu:0, gaishoku:3 } },
+        ]
+    },
+    {
+        text: '家事の分担、どうしたい？',
+        options: [
+            { text: 'お互いの得意なことを活かして自然に分担', scores: { hashira:3, manabi:0, kourtsu:0, gaishoku:0 } },
+            { text: 'まず自分がひと通りできるようになりたい', scores: { hashira:0, manabi:3, kourtsu:0, gaishoku:0 } },
+            { text: 'できる家事は外注して、時間を有効に使いたい', scores: { hashira:0, manabi:0, kourtsu:3, gaishoku:0 } },
+        ]
+    },
+    {
+        text: '食事でいちばん大切にしていること',
+        options: [
+            { text: '手作りで、家族の喜ぶ顔が見たい', scores: { hashira:3, manabi:0, kourtsu:0, gaishoku:0 } },
+            { text: '栄養バランスや体に良いものを意識したい', scores: { hashira:0, manabi:3, kourtsu:0, gaishoku:0 } },
+            { text: 'おいしいお店を開拓して外食を楽しみたい', scores: { hashira:0, manabi:0, kourtsu:0, gaishoku:3 } },
+        ]
+    },
+    {
+        text: '休日の朝、どう過ごしたい？',
+        options: [
+            { text: '二人でゆっくり朝ごはんを作る', scores: { hashira:3, manabi:0, kourtsu:0, gaishoku:0 } },
+            { text: '料理本や動画を見て新しいレシピに挑戦', scores: { hashira:0, manabi:3, kourtsu:0, gaishoku:0 } },
+            { text: 'ブランチで近所のカフェへ', scores: { hashira:0, manabi:0, kourtsu:0, gaishoku:3 } },
+        ]
+    },
+    {
+        text: '「30分で5品」できるようになったら？',
+        options: [
+            { text: '毎日でも作りたい、家族への愛情を形にしたい', scores: { hashira:3, manabi:0, kourtsu:0, gaishoku:0 } },
+            { text: 'できた！次のステップへ進みたい', scores: { hashira:0, manabi:3, kourtsu:0, gaishoku:0 } },
+            { text: '時短で作れるなら、継続できそうで嬉しい', scores: { hashira:0, manabi:0, kourtsu:3, gaishoku:0 } },
+        ]
+    },
+    {
+        text: '結婚後の「食」の理想は？',
+        options: [
+            { text: '食卓を通じて、毎日の会話と笑顔を大切にしたい', scores: { hashira:3, manabi:0, kourtsu:0, gaishoku:0 } },
+            { text: '二人で料理を学び続けて、いつも新しい発見を', scores: { hashira:0, manabi:3, kourtsu:0, gaishoku:0 } },
+            { text: 'おいしいお店のホームグラウンドをたくさん作りたい', scores: { hashira:0, manabi:0, kourtsu:0, gaishoku:3 } },
+        ]
+    },
+];
+
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbygGQ924XbZUZTuof8ZLSjGtXRuknrkR8JnK9BvVOvIbmu0QWlmOAhyKPJcUhlIq7_l5w/exec';
+
+let currentQ = 0;
+let scores = { hashira:0, manabi:0, kourtsu:0, gaishoku:0 };
+let userName = '', userAge = '';
+
+const startView    = document.getElementById('start-view');
+const questionView = document.getElementById('question-view');
+const resultView   = document.getElementById('result-view');
+
+function switchView(v) {
+    [startView, questionView, resultView].forEach(x => x.classList.remove('active'));
+    v.classList.add('active');
+}
+
+document.getElementById('start-btn').addEventListener('click', () => {
+    const name = document.getElementById('user-name').value.trim();
+    const age  = document.getElementById('user-age').value.trim();
+    let ok = true;
+    if (!name) { document.getElementById('name-error').style.display = 'block'; ok = false; } else { document.getElementById('name-error').style.display = 'none'; }
+    const ageN = parseInt(age);
+    if (!age || isNaN(ageN) || ageN < 18 || ageN > 99) { document.getElementById('age-error').style.display = 'block'; ok = false; } else { document.getElementById('age-error').style.display = 'none'; }
+    if (!ok) return;
+    userName = name; userAge = age;
+    scores = { hashira:0, manabi:0, kourtsu:0, gaishoku:0 };
+    currentQ = 0;
+    switchView(questionView);
+    showQ();
+});
+
+document.getElementById('restart-btn').addEventListener('click', () => {
+    scores = { hashira:0, manabi:0, kourtsu:0, gaishoku:0 };
+    currentQ = 0;
+    switchView(questionView);
+    showQ();
+});
+
+function showQ() {
+    const q = questions[currentQ];
+    document.getElementById('progress-bar').style.width = `${(currentQ / questions.length) * 100}%`;
+    document.getElementById('question-number').textContent = `質問 ${currentQ + 1} / ${questions.length}`;
+    document.getElementById('question-text').textContent = q.text;
+    const c = document.getElementById('options-container');
+    c.innerHTML = '';
+    q.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = opt.text;
+        btn.onclick = () => {
+            for (const k in opt.scores) scores[k] += opt.scores[k];
+            currentQ++;
+            if (currentQ < questions.length) { showQ(); }
+            else { document.getElementById('progress-bar').style.width = '100%'; setTimeout(showResult, 250); }
+        };
+        c.appendChild(btn);
+    });
+}
+
+function showResult() {
+    switchView(resultView);
+    if (typeof confetti === 'function') {
+        const colors = ['#00897b', '#80cbc4', '#e8f5e9', '#ffcd3c', '#ffffff'];
+        confetti({ particleCount: 60, spread: 360, startVelocity: 25, ticks: 60, origin: { x:0.5, y:0.35 }, colors });
+        setTimeout(() => confetti({ particleCount: 100, angle: 60, spread: 80, startVelocity: 45, origin: { x:0.2, y:0.4 }, colors }), 100);
+        setTimeout(() => confetti({ particleCount: 100, angle: 120, spread: 80, startVelocity: 45, origin: { x:0.8, y:0.4 }, colors }), 100);
+    }
+
+    document.getElementById('user-profile-badge').textContent = `${userName} 様 (${userAge}歳) の診断結果`;
+
+    const total = Object.values(scores).reduce((a, b) => a + b, 0) || 1;
+    const pct = {};
+    for (const k in scores) pct[k] = Math.round((scores[k] / total) * 100);
+
+    const winner = Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
+    document.getElementById('result-type-label').textContent = TYPES[winner].label;
+    document.getElementById('result-type-sub').textContent   = TYPES[winner].sub;
+    document.getElementById('result-text').textContent    = RESULTS[winner].text;
+    document.getElementById('result-partner').textContent = RESULTS[winner].partner;
+    document.getElementById('result-advice').textContent  = RESULTS[winner].advice;
+
+    const barC = document.getElementById('bars-container');
+    barC.innerHTML = '';
+    const order = Object.entries(pct).sort((a, b) => b[1] - a[1]);
+    order.forEach(([k, p], i) => {
+        const row = document.createElement('div');
+        row.className = 'bar-row';
+        row.innerHTML = `
+            <div class="bar-name">${TYPES[k].label}</div>
+            <div class="bar-track"><div class="bar-fill ${i > 0 ? 'secondary' : ''}" id="bar-${k}"></div></div>
+            <div class="bar-pct">${p}%</div>`;
+        barC.appendChild(row);
+    });
+    setTimeout(() => {
+        order.forEach(([k, p]) => {
+            const el = document.getElementById(`bar-${k}`);
+            if (el) el.style.width = `${p}%`;
+        });
+    }, 100);
+
+    try {
+        fetch(GAS_URL, { method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({ timestamp: new Date().toLocaleString('ja-JP'), name: userName, age: userAge, result: TYPES[winner].label, shindan: '暮らし力タイプ診断', ...pct }) }).catch(() => {});
+    } catch(e) {}
+}
+</script>
+</body>
+</html>
